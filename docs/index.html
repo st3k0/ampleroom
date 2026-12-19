@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ampleroom: see what fills your Mac, and clear it safely</title>
+<meta name="description" content="Ampleroom is a native macOS app that shows what fills your disk and what is safe to remove. Every suggestion explains why. Open source.">
+<meta property="og:title" content="Ampleroom">
+<meta property="og:description" content="See what fills your Mac, and clear it safely.">
+<meta property="og:image" content="https://st3k0.github.io/ampleroom/icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    --bg: #f6faf9; --surface: #ffffff; --text: #10282b; --muted: #4f6668; --line: #dbe7e5;
+    --teal: #1d6e73; --teal-2: #2f8f94; --mint: #c9f9e6; --deep: #0e2a2f;
+    --safe: #1f9d6b; --review: #c77a12; --personal: #6b5bd6;
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b1d20; --surface: #10272b; --text: #e6f2f0; --muted: #9db5b3; --line: #1f3b3f; --teal: #6fd3c4; --teal-2: #46b3ae; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; color: var(--text); background: var(--bg); }
+  a { color: var(--teal); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; color: var(--text); }
+  nav .brand img { width: 30px; height: 30px; }
+  nav .links a { margin-left: 22px; text-decoration: none; color: var(--muted); font-size: 15px; }
+  nav .links a:hover { color: var(--text); }
+
+  .hero { text-align: center; padding: 56px 0 40px; }
+  .hero img.icon { width: 168px; height: 168px; filter: drop-shadow(0 18px 30px rgba(14, 42, 47, .28)); }
+  .hero h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.08; letter-spacing: -0.02em; margin: 28px 0 16px; }
+  .hero p.lede { font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); max-width: 640px; margin: 0 auto 32px; }
+  .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 999px; font-weight: 600; text-decoration: none; font-size: 17px; }
+  .btn.primary { background: var(--deep); color: #fff; }
+  .btn.primary:hover { background: #163e45; }
+  .btn.secondary { border: 1px solid var(--line); color: var(--text); background: var(--surface); }
+  @media (prefers-color-scheme: dark) { .btn.primary { background: var(--mint); color: var(--deep); } .btn.primary:hover { background: #e3fff3; } }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
+
+  section { padding: 56px 0; }
+  h2 { font-size: clamp(28px, 3.6vw, 38px); letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 12px; }
+  .sub { color: var(--muted); max-width: 680px; margin: 0 0 32px; }
+
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+  .card ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 16px; }
+  .card li { margin: 4px 0; }
+
+  .badges { display: grid; gap: 14px; }
+  .badge-row { display: flex; gap: 16px; align-items: flex-start; }
+  .pill { flex: none; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; min-width: 86px; text-align: center; }
+  .pill.safe { background: color-mix(in srgb, var(--safe) 16%, transparent); color: var(--safe); }
+  .pill.review { background: color-mix(in srgb, var(--review) 16%, transparent); color: var(--review); }
+  .pill.personal { background: color-mix(in srgb, var(--personal) 16%, transparent); color: var(--personal); }
+  .badge-row p { margin: 0; color: var(--muted); }
+  .badge-row strong { color: var(--text); }
+
+  .two { display: grid; gap: 40px; grid-template-columns: 1fr 1fr; align-items: start; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } nav .links a:not(.gh) { display: none; } }
+
+  .checks { list-style: none; padding: 0; margin: 0; }
+  .checks li { padding: 12px 0 12px 34px; border-bottom: 1px solid var(--line); position: relative; }
+  .checks li:last-child { border-bottom: 0; }
+  .checks li::before { content: ""; position: absolute; left: 0; top: 15px; width: 20px; height: 20px; border-radius: 6px; background: var(--mint); box-shadow: inset 0 0 0 2px var(--teal-2); }
+
+  .open { background: var(--deep); color: #e6f2f0; border-radius: 28px; padding: 48px; }
+  .open h2 { color: #fff; }
+  .open p { color: #b7cfcc; }
+  .open a { color: var(--mint); }
+  .open .grid .card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
+  .open .grid .card h3 { color: #fff; }
+  .open .grid .card p { color: #b7cfcc; }
+  code { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; }
+
+  details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  details summary { cursor: pointer; font-weight: 600; font-size: 18px; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "+"; float: right; color: var(--muted); font-weight: 400; }
+  details[open] summary::after { content: "−"; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); margin-top: 40px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="favicon.png" alt="">Ampleroom</a>
+    <div class="links">
+      <a href="#what">What it finds</a>
+      <a href="#safety">Safety</a>
+      <a href="#faq">FAQ</a>
+      <a class="gh" href="https://github.com/st3k0/ampleroom">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <img class="icon" src="icon.png" alt="Ampleroom app icon">
+    <h1>See what fills your Mac.<br>Clear it safely.</h1>
+    <p class="lede">Ampleroom scans your disk, finds what's safe to remove, and tells you why for every item. Nothing is deleted until you say so.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/st3k0/ampleroom/releases/latest/download/Ampleroom.dmg">Download for Mac</a>
+      <a class="btn secondary" href="https://github.com/st3k0/ampleroom">View the source</a>
+    </div>
+    <p class="meta">Free public beta · macOS 15 or later · Notarized by Apple</p>
+  </header>
+</div>
+
+<section id="what">
+  <div class="wrap">
+    <h2>What it finds</h2>
+    <p class="sub">Ampleroom asks one question when you first open it: do you write code on this Mac? Everyday users see everyday suggestions. Developers also get build folders, dependencies and toolchains.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>For everyone</h3>
+        <ul>
+          <li>App caches and logs</li>
+          <li>Old downloads and leftover installers</li>
+          <li>Copies of Mail attachments you opened (the originals stay in your mail)</li>
+          <li>Apps you don't use, removed with their leftovers</li>
+          <li>Leftover files of apps you already deleted</li>
+          <li>The Trash</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>For developers</h3>
+        <ul>
+          <li><code style="background:none;padding:0">node_modules</code>, build and cache folders in your projects</li>
+          <li>Xcode derived data, archives and simulators</li>
+          <li>Android SDK images and emulators</li>
+          <li>Docker images and build cache</li>
+          <li>Forgotten git worktrees, including ones made by AI coding tools</li>
+          <li>Package manager caches, cleaned with each tool's own command</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>And the big picture</h3>
+        <ul>
+          <li>A space map of what takes room, folder by folder</li>
+          <li>Downloaded AI models, which often weigh tens of gigabytes</li>
+          <li>Free space in the menu bar</li>
+          <li>A notification when space runs low</li>
+          <li>A history of everything you cleaned</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap two">
+    <div>
+      <h2>Every suggestion explains itself</h2>
+      <p class="sub">Each item gets a label and a plain reason, like "they rebuild on the next build" or "last opened 2 years ago".</p>
+      <div class="badges">
+        <div class="badge-row"><span class="pill safe">Safe</span><p><strong>Comes back on its own.</strong> Caches, build output, logs. Removing them costs nothing but a rebuild.</p></div>
+        <div class="badge-row"><span class="pill review">Review</span><p><strong>Probably not needed.</strong> Old installers, unused apps, stale worktrees. Have a look first.</p></div>
+        <div class="badge-row"><span class="pill personal">Personal</span><p><strong>Your files.</strong> Downloads, attachments, AI models. Ampleroom shows them, and you decide.</p></div>
+      </div>
+    </div>
+    <div>
+      <h2>Careful by design</h2>
+      <ul class="checks">
+        <li>Items go to the Trash wherever possible, so you can put them back.</li>
+        <li>Files in use and caches of running apps are skipped.</li>
+        <li>Files that changed since the scan are skipped.</li>
+        <li>Symlinks are skipped, and files tracked by git are never removed.</li>
+        <li>You can hide anything from future scans with one click.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="open">
+      <h2>Open source, and private</h2>
+      <p class="sub">An app that can see your whole disk should be one you can check. Ampleroom's code is public under the GPL-3.0.</p>
+      <div class="grid">
+        <div class="card"><h3>Nothing leaves your Mac</h3><p>No account, no analytics, no tracking. Scans and cleaning happen on your Mac. The only network request is the update check, which you can turn off.</p></div>
+        <div class="card"><h3>Read every line</h3><p>See exactly what Ampleroom looks at and what it removes, on <a href="https://github.com/st3k0/ampleroom">GitHub</a>.</p></div>
+        <div class="card"><h3>Build it yourself</h3><p>Prefer to compile it? Clone the repo, run <code>xcodegen</code> and build in Xcode. Every feature is included.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details>
+      <summary>Why does Ampleroom ask for Full Disk Access?</summary>
+      <p>macOS hides the Trash, Mail data and some app folders from apps without it, so those would show up smaller or missing. Ampleroom works without it, with less complete results. You turn it on yourself in System Settings › Privacy &amp; Security › Full Disk Access.</p>
+    </details>
+    <details>
+      <summary>Is it free?</summary>
+      <p>Ampleroom is free during the public beta. Building it yourself from the source code will always be free.</p>
+    </details>
+    <details>
+      <summary>Why isn't it on the Mac App Store?</summary>
+      <p>Apps on the Mac App Store must run in a sandbox, which can't see most of the places that fill a disk or run tools like <code style="background:none;padding:0">git</code> and <code style="background:none;padding:0">docker</code>. Ampleroom is notarized by Apple instead, so macOS checks it before it opens.</p>
+    </details>
+    <details>
+      <summary>How do updates work?</summary>
+      <p>Ampleroom checks for new versions and asks before installing them. You can also choose Ampleroom › Check for Updates.</p>
+    </details>
+    <details>
+      <summary>Found a bug or have an idea?</summary>
+      <p>Open an issue on <a href="https://github.com/st3k0/ampleroom/issues">GitHub</a>.</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Bitefolio LLC</span>
+    <span><a href="https://github.com/st3k0/ampleroom">Source</a> · <a href="https://github.com/st3k0/ampleroom/blob/main/LICENSE">License</a> · <a href="https://github.com/st3k0/ampleroom/blob/main/TRADEMARKS.md">Trademarks</a></span>
+  </div>
+</footer>
+</body>
+</html>

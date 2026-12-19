@@ -1,0 +1,21 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Ampleroom</title>
+        <item>
+            <title>1.1.0</title>
+            <pubDate>Sun, 20 Dec 2026 03:45:23 +0400</pubDate>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[# Ampleroom 1.1.0 (public beta)
+
+- Ampleroom now updates itself. Check for updates from the Ampleroom menu or in Settings › General › Updates.
+- New app icon, with light, dark and tinted versions.
+
+This is a free public beta. Please report problems at https://github.com/st3k0/ampleroom/issues.
+]]></description>
+            <enclosure url="https://github.com/st3k0/ampleroom/releases/download/v1.1.0/Ampleroom-1.1.0.dmg" length="4113540" type="application/octet-stream" sparkle:edSignature="lZwV1EU7x9cAQ7A7YV2vhdogvyp/4oHz6UksuaxXQje85UQBk4MjmotdmhZ5nSZxZmr3NlSBH1zXz65R7rh6Aw=="/>
+        </item>
+    </channel>
+</rss>
