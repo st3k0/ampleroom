@@ -100,8 +100,9 @@ step "Updating the Sparkle appcast"
 WORK="$BUILD/appcast"
 rm -rf "$WORK"; mkdir -p "$WORK" docs
 cp "$DMG" "$WORK/"
+cp "$DMG" "$OUT/$APP.dmg"   # stable name, so the website can link to releases/latest/download/Ampleroom.dmg
 if [ -f "release-notes/$VERSION.md" ]; then cp "release-notes/$VERSION.md" "$WORK/$APP-$VERSION.md"; fi
-"$SPARKLE_BIN/generate_appcast" --account "$SPARKLE_ACCOUNT" --maximum-versions 0 \
+"$SPARKLE_BIN/generate_appcast" --account "$SPARKLE_ACCOUNT" --maximum-versions 0 --embed-release-notes \
   --download-url-prefix "${DOWNLOAD_PREFIX}v$VERSION/" -o docs/appcast.xml "$WORK"
 rm -rf "$WORK"
 grep -q "sparkle:edSignature" docs/appcast.xml || fail "The appcast entry is not signed."
@@ -109,7 +110,7 @@ grep -q "sparkle:edSignature" docs/appcast.xml || fail "The appcast entry is not
 step "Done: $DMG"
 cat <<EOF
 To publish:
-  1. gh release create v$VERSION "$DMG" "$DMG.sha256" --title "Ampleroom $VERSION" --notes-file release-notes/$VERSION.md
-  2. git add docs/appcast.xml && git commit -m "Appcast: $VERSION" && git push
+  1. git push && gh release create v$VERSION "$DMG" "$DMG.sha256" "$OUT/$APP.dmg" --target main --title "Ampleroom $VERSION" --notes-file release-notes/$VERSION.md
+  2. git add docs/appcast.xml && git commit -m "Appcast: $VERSION" && git push   (GitHub Pages serves it)
 Upload the DMG before pushing the appcast, or apps will be offered an update they can't download yet.
 EOF
