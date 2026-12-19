@@ -78,14 +78,27 @@ final class Store {
         }
         let d = UserDefaults.standard
         ignored = Set(d.stringArray(forKey: "ignoredPaths") ?? [])
-        hasOnboarded = d.bool(forKey: "hasOnboarded")
-        userMode = d.string(forKey: "userMode").flatMap(UserMode.init) ?? (Store.looksLikeDeveloper() ? .developer : .everyday)
+        hasOnboarded = DemoData.isOn || d.bool(forKey: "hasOnboarded")
+        userMode = DemoData.isOn ? .developer : d.string(forKey: "userMode").flatMap(UserMode.init) ?? (Store.looksLikeDeveloper() ? .developer : .everyday)
         d.register(defaults: ["showInMenuBar": true, "notifyLowSpace": true, "lowSpaceThresholdGB": 20])
         showInMenuBar = d.bool(forKey: "showInMenuBar")
         notifyLowSpace = d.bool(forKey: "notifyLowSpace")
         lowSpaceThresholdGB = d.integer(forKey: "lowSpaceThresholdGB")
+        if DemoData.isOn {
+            // Sample data for screenshots: nothing is scanned, cleaned or saved.
+            history = DemoData.history
+            loadDemo()
+            return
+        }
         if notifyLowSpace { requestNotificationPermission() }
         startMonitoring()
+    }
+
+    private func loadDemo() {
+        volume = DemoData.volume
+        hasFullDiskAccess = true
+        findings = DemoData.findings.sorted { $0.bytes > $1.bytes }
+        lastScan = Date().addingTimeInterval(-120)
     }
 
     // MARK: Monitoring
@@ -102,6 +115,7 @@ final class Store {
     }
 
     func refreshVolume() {
+        if DemoData.isOn { return }
         volume = VolumeInfo.current()
         hasFullDiskAccess = Self.checkFullDiskAccess()
         checkLowSpace()
@@ -189,6 +203,7 @@ final class Store {
 
     func scan() {
         guard !isScanning else { return }
+        if DemoData.isOn { loadDemo(); return }
         isScanning = true
         findings = []
         sized = 0
@@ -242,6 +257,7 @@ final class Store {
     // MARK: Clean
 
     func clean(_ items: [Finding], toTrash: Bool) async {
+        if DemoData.isOn { return }
         isCleaning = true
         cleanLog = []
         let before = VolumeInfo.current().available

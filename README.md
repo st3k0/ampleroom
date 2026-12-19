@@ -1,5 +1,9 @@
 # Ampleroom
 
+**[Website](https://st3k0.github.io/ampleroom/)** · **[Download](https://github.com/st3k0/ampleroom/releases/latest/download/Ampleroom.dmg)** · [Releases](https://github.com/st3k0/ampleroom/releases)
+
+![Ampleroom's Overview, with sample data](docs/screenshots/overview.png)
+
 A native macOS app that shows what fills your disk and what is safe to remove: caches, old downloads and installers, unused apps and their leftovers, logs, Mail attachments, and, for developers, build folders, dependencies, Xcode and Android data, Docker and git worktrees.
 
 Every suggestion is marked **Safe**, **Review** or **Personal** and explains why. Nothing is removed without confirmation. Items go to the Trash where possible, and Ampleroom skips anything that a running app is using, that is a symlink, that changed since the scan, or that git tracks.
@@ -26,6 +30,8 @@ open Ampleroom.xcodeproj
 ```
 
 Debug builds sign automatically with the team in `project.yml`. To build without that team, set `DEVELOPMENT_TEAM` to your own, or choose *Sign to Run Locally* in Xcode under Signing & Capabilities.
+
+To see the app with sample data instead of your own files, for screenshots or demos, start it with `-AmpleroomDemo YES` (for example `open -n Ampleroom.app --args -AmpleroomDemo YES`). Demo mode doesn't scan, clean or save settings. The landing page screenshots in `docs/screenshots` are made this way.
 
 Ampleroom needs Full Disk Access for complete results: System Settings › Privacy & Security › Full Disk Access. Each differently signed build counts as a separate app there.
 
