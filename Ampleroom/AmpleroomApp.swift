@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct AmpleroomApp: App {
     @State private var store = Store()
+    @State private var updater = Updater()
 
     var body: some Scene {
         Window("Ampleroom", id: "main") {
@@ -22,6 +23,11 @@ struct AmpleroomApp: App {
         .defaultSize(width: 1180, height: 820)
         .windowToolbarStyle(.unified)
         .commands {
+            if updater.isEnabled {
+                CommandGroup(after: .appInfo) {
+                    CheckForUpdatesButton(updater: updater)
+                }
+            }
             CommandGroup(after: .newItem) {
                 Button("Scan Again") { store.scan() }
                     .keyboardShortcut("r")
@@ -32,6 +38,7 @@ struct AmpleroomApp: App {
         MenuBarExtra(isInserted: Binding(get: { store.showInMenuBar }, set: { store.showInMenuBar = $0 })) {
             MenuBarView()
                 .environment(store)
+                .environment(updater)
         } label: {
             Image(systemName: store.isLowOnSpace ? "exclamationmark.triangle.fill" : "internaldrive")
             Text(store.volume.available.shortBytes)
@@ -41,6 +48,7 @@ struct AmpleroomApp: App {
         Settings {
             SettingsView()
                 .environment(store)
+                .environment(updater)
         }
     }
 }
@@ -125,6 +133,7 @@ struct SafetyBadge: View {
 
 struct SettingsView: View {
     @Environment(Store.self) private var store
+    @Environment(Updater.self) private var updater
 
     var body: some View {
         @Bindable var store = store
@@ -165,6 +174,19 @@ struct SettingsView: View {
                 } footer: {
                     Text("Free space is checked every minute. You get one notification each time it drops below the limit.")
                         .foregroundStyle(.secondary)
+                }
+                if updater.isEnabled {
+                    Section {
+                        Toggle("Check for updates automatically", isOn: Binding(get: { updater.automaticallyChecks }, set: { updater.automaticallyChecks = $0 }))
+                        HStack {
+                            Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            CheckForUpdatesButton(updater: updater)
+                        }
+                    } header: {
+                        Text("Updates")
+                    }
                 }
                 Section("Permissions") {
                     HStack {
@@ -242,6 +264,6 @@ struct SettingsView: View {
             .formStyle(.grouped)
             .tabItem { Label("Ignored", systemImage: "eye.slash") }
         }
-        .frame(width: 500, height: 480)
+        .frame(width: 500, height: 540)
     }
 }

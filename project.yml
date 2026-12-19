@@ -2,16 +2,25 @@ name: Ampleroom
 options:
   deploymentTarget:
     macOS: "15.0"
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.11.0"
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "2"
     DEVELOPMENT_TEAM: XLTS45VX9W
     ENABLE_HARDENED_RUNTIME: YES
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     # Releases are re-signed with Developer ID at export (cloud-managed certificate), then notarized. See scripts/release.sh.
     CODE_SIGN_STYLE: Automatic
+    # Sparkle auto-update. Only official builds turn it on (scripts/release.sh passes AMPLEROOM_UPDATES=YES),
+    # so copies built from source never offer the official build as an update.
+    AMPLEROOM_UPDATES: "NO"
+    SPARKLE_FEED_URL: https://st3k0.github.io/ampleroom/appcast.xml
+    SPARKLE_PUBLIC_KEY: "Kz/fIQ33kp/ZGmFRvV+Rv+q3gjRzIJzY8WpOijXtHV8="
   configs:
     Release:
       OTHER_CODE_SIGN_FLAGS: "--timestamp"
@@ -21,6 +30,8 @@ targets:
     type: application
     platform: macOS
     sources: [Ampleroom]
+    dependencies:
+      - package: Sparkle
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.bitefolio.ampleroom
@@ -33,6 +44,10 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: "© 2026 Bitefolio LLC"
+        AmpleroomUpdates: $(AMPLEROOM_UPDATES)
+        SUFeedURL: $(SPARKLE_FEED_URL)
+        SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
+        SUEnableAutomaticChecks: true
     entitlements:
       path: Ampleroom/Ampleroom.entitlements
       properties:

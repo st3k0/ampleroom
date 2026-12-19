@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MenuBarView: View {
     @Environment(Store.self) private var store
+    @Environment(Updater.self) private var updater
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
@@ -68,6 +69,9 @@ struct MenuBarView: View {
                     Button("Settings…") {
                         openSettings()
                         NSApp.activate(ignoringOtherApps: true)
+                    }
+                    if updater.isEnabled {
+                        CheckForUpdatesButton(updater: updater)
                     }
                     Divider()
                     Button("Quit Ampleroom") { NSApp.terminate(nil) }
